@@ -1,0 +1,1 @@
+{"description":"Local-first incident-response assistant for SMEs without a security team. Triage, playbooks, evidence log and reports.","license":"MIT","name":"sme-ir-copilot","private":true,"scripts":{"start":"python3 -m http.server 8000","test":"node --test \"tests/*.test.mjs\""},"type":"module","version":"1.0.0"}

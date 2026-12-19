@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SME-IR-Copilot. Beside you, one step at a time</title>
+<meta name="description" content="A local-first incident-response copilot for SMEs without a security team. It talks you through what happened, one step at a time, and keeps the record as you go.">
+<link rel="stylesheet" href="css/styles.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23173f2c'/%3E%3Crect x='7' y='7' width='3' height='18' fill='%23e06414'/%3E%3Cpath d='M14 22V10h11v3h-8v2h7v3h-7v4z' fill='%23f2f5f1'/%3E%3C/svg%3E">
+</head>
+<body>
+<a class="skip" href="#main">Skip to main content</a>
+<div class="wrap">
+<header class="topbar no-print">
+  <a class="wordmark" href="#/" aria-label="SME-IR-Copilot home">SME-IR<span>-</span>Copilot</a>
+  <p class="presence" id="presence">beside you, one step at a time</p>
+  <nav class="top-nav" aria-label="Your data">
+    <button class="nav-link" id="export-all" type="button">Export backup</button>
+    <label class="nav-link" for="import-file">Import</label>
+    <input class="visually-hidden" id="import-file" type="file" accept="application/json,.json">
+    <a class="btn btn-ink btn-small" href="#/new">New incident</a>
+  </nav>
+</header>
+<main id="main" tabindex="-1"></main>
+<footer class="footer no-print">
+  <p><strong>Your record stays on this device.</strong> The conversation becomes the timeline, the evidence list and the report. Nothing is sent anywhere.</p>
+  <p class="muted">Guidance, not legal advice. If money is moving, call your bank or MoMo provider first, then come back to me.</p>
+</footer>
+</div>
+<div class="toast no-print" id="toast" role="status" aria-live="polite"></div>
+<script type="module" src="js/app.js"></script>
+</body>
+</html>
