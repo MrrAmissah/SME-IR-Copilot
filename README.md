@@ -2,6 +2,8 @@
 
 Beside you, one step at a time. SME-IR-Copilot is an incident-response copilot for small businesses without a security team. When something goes wrong, it does not hand you a dashboard. It talks you through it: plain questions, an honest severity with reasons, one current step at a time, and a clean report at the end, while it keeps the record as you go.
 
+**Live demo:** https://mrramissah.github.io/SME-IR-Copilot/
+
 Built with Ghanaian SMEs in mind: MoMo and bank fraud, WhatsApp and email compromise, account takeovers, and the reporting steps that follow. It works just as well for a small business anywhere.
 
 ![The conversation: copilot opening, severity stated plainly, confirmation receipts, quiet facts rail](docs/screenshots/conversation-desktop.png)
