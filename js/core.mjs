@@ -50,10 +50,10 @@ export const PLAYBOOKS = {
   },
   "momo-fraud": {
     contain: [
-      "Call your MoMo provider or bank now and ask them to freeze or reverse the transaction and flag the receiving number. Speed matters more than paperwork.",
+      "Write down the codes. Then we call together. Transaction ID, amount, receiving number and time, exactly as they appear. The provider will ask for these first, so having them ready keeps the call short.",
+      "Call your MoMo provider or bank now. Ask them to freeze or reverse the transaction and flag the receiving number. Speed matters more than paperwork.",
       "Do not send any more money, even if the caller says a second payment will release the first.",
       "Change your MoMo PIN and any related passwords from a trusted device.",
-      "Write down the transaction ID, amount, receiving number and time before you do anything else.",
     ],
     preserve: [
       "Screenshot the transaction alert, the chat and the caller number. Keep the originals on the phone.",
@@ -261,7 +261,39 @@ export function sortTimeline(events = []) {
 }
 
 export function sortEvidence(items = []) {
-  return [...items].sort((a, b) => String(a.collectedAt).localeCompare(String(b.collectedAt)));
+  // Saved items in time order first; items still to save (no collectedAt) last.
+  return [...items].sort((a, b) => {
+    if (!a.collectedAt && !b.collectedAt) return 0;
+    if (!a.collectedAt) return 1;
+    if (!b.collectedAt) return -1;
+    return String(a.collectedAt).localeCompare(String(b.collectedAt));
+  });
+}
+
+// Migration guard for incidents saved by earlier versions (same storage key).
+// Fills new fields with defaults; never deletes or rewrites existing data.
+export function migrateIncident(incident = {}) {
+  const inc = { ...incident };
+  inc.facts = { transactionId: "", callerNumber: "", amount: "", transferTime: "", ...(inc.facts || {}) };
+  inc.moneyAtRisk = inc.moneyAtRisk || inc.facts.amount || "";
+  inc.destination = inc.destination || inc.facts.callerNumber || "";
+  inc.moneyStatus = inc.moneyStatus || "";
+  inc.business = inc.business || "";
+  inc.lead = inc.lead || "";
+  for (const key of ["tasks", "evidence", "timeline", "assets", "contacts", "threadNotes", "severityReasons", "doNow"]) {
+    if (!Array.isArray(inc[key])) inc[key] = [];
+  }
+  inc.tasks = inc.tasks.map((t) => ({ owner: "", due: "", completedAt: "", skipped: false, ...t }));
+  inc.evidence = inc.evidence.map((e) => ({
+    source: "", by: "", collectedAt: "", stored: "", reference: "", sub: "",
+    ...e,
+    status: e.status || (e.collectedAt ? "saved" : "pending"),
+  }));
+  inc.notes = inc.notes || "";
+  inc.lessons = inc.lessons || "";
+  inc.description = inc.description || "";
+  inc.affected = inc.affected || "";
+  return inc;
 }
 
 export function taskProgress(tasks = []) {
@@ -303,6 +335,10 @@ export function buildReportMarkdown(incident) {
   out.push(incident.description || "No summary recorded yet.");
   out.push("", line("Category", cat.label), line("Severity", incident.severity), line("Status", incident.status),
     line("Discovered", formatDateTime(incident.discoveredAt)), line("Affected systems or accounts", incident.affected));
+  if (incident.moneyAtRisk) out.push(line("Money at risk", incident.moneyAtRisk));
+  if (incident.facts?.transactionId) out.push(line("Transaction ID", incident.facts.transactionId));
+  if (incident.destination || incident.facts?.callerNumber) out.push(line("Receiving number", incident.destination || incident.facts.callerNumber));
+  if (incident.facts?.transferTime) out.push(line("Time of transfer", formatDateTime(incident.facts.transferTime)));
   if (incident.severityReasons?.length) {
     out.push("", "### Why this severity", "");
     for (const r of incident.severityReasons) out.push(`- ${r}`);
@@ -313,7 +349,7 @@ export function buildReportMarkdown(incident) {
   out.push("", "## Evidence index", "");
   if (evidence.length) {
     out.push("| # | Item | Source | Collected by | Collected at | Stored where | Reference |", "|---|---|---|---|---|---|---|");
-    evidence.forEach((e, i) => out.push(`| ${i + 1} | ${e.what} | ${e.source || ""} | ${e.by || ""} | ${formatDateTime(e.collectedAt)} | ${e.stored || ""} | ${e.reference || ""} |`));
+    evidence.forEach((e, i) => out.push(`| ${i + 1} | ${e.what} | ${e.source || ""} | ${e.by || ""} | ${e.collectedAt ? formatDateTime(e.collectedAt) : "Still to save"} | ${e.stored || ""} | ${e.reference || ""} |`));
   } else out.push("No evidence recorded.");
   out.push("", `## Actions taken (${progress.done} of ${progress.total})`, "");
   if (done.length) for (const t of done) out.push(`- [x] ${t.text}${t.owner ? ` (owner: ${t.owner})` : ""}`);
@@ -329,37 +365,44 @@ export function buildReportMarkdown(incident) {
 }
 
 export function sampleIncident(makeId, now = new Date()) {
-  const iso = (offsetHours) => new Date(now.getTime() + offsetHours * 3600e3).toISOString().slice(0, 16);
+  // Approved sample facts (Prince, 2026-12-20): Adom Provisions, GH\u20B54,850,
+  // transaction 88291047365, caller 024 418 2218. Times keep the frame's
+  // intervals relative to opening: call 12 min before, transfer 9 min before,
+  // SMS saved 3 min after, call log 4 min after.
+  const at = (offsetMinutes) => new Date(now.getTime() + offsetMinutes * 60e3).toISOString().slice(0, 16);
+  const opened = at(-15);
   const answers = { category: "momo-fraud", ongoing: false, money: "confirmed", data: "possible", customers: true, operations: false };
   const result = triage(answers);
   const tasks = tasksFromPlaybook("momo-fraud", makeId);
-  tasks.forEach((t, i) => { if (i < 6) { t.done = true; t.completedAt = iso(-3); } });
-  if (tasks[0]) tasks[0].owner = "Ama (owner)";
-  if (tasks[6]) { tasks[6].owner = "Kwame"; tasks[6].due = iso(24).slice(0, 10); }
+  if (tasks[0]) tasks[0].owner = "Efua";
+  if (tasks[6]) { tasks[6].owner = "Kwame"; tasks[6].due = at(24 * 60).slice(0, 10); }
   return {
     id: "sample-1", sample: true,
     title: "Fake MoMo reversal call at the shop counter",
-    category: "momo-fraud", status: "Contained",
-    discoveredAt: iso(-5),
-    description: "Sample data. A caller claiming to be from the MoMo provider told a staff member that a customer payment had been reversed by mistake and asked her to send it back. GH\u20B51,850 was sent to a personal number before the owner was called. The provider was contacted within the hour and asked to freeze the receiving wallet.",
-    affected: "Shop MoMo wallet, counter phone",
+    category: "momo-fraud", status: "Open",
+    business: "Adom Provisions", lead: "Efua",
+    discoveredAt: opened,
+    description: "Sample data. A caller claimed he had sent money to the Adom Provisions shop wallet by mistake and talked Efua through approving a prompt. The prompt sent GH\u20B54,850 to the caller. The provider has not been called yet; first we write down the codes, then we call together.",
+    affected: "Adom Provisions shop MoMo wallet, counter phone",
+    facts: { transactionId: "88291047365", callerNumber: "024 418 2218", amount: "GH\u20B54,850", transferTime: at(-24) },
+    moneyAtRisk: "GH\u20B54,850", destination: "024 418 2218", moneyStatus: "Not yet frozen",
     answers, severity: result.level, severityReasons: result.reasons, doNow: result.doNow,
     tasks,
     evidence: [
-      { id: makeId(), what: "Screenshot of MoMo debit alert with transaction ID", source: "Counter phone SMS", by: "Ama", collectedAt: iso(-4.5), stored: "Owner phone, original kept on counter phone", reference: "Txn ID noted in report file" },
-      { id: makeId(), what: "Screenshot of caller number and call log", source: "Counter phone", by: "Ama", collectedAt: iso(-4.4), stored: "Owner phone", reference: "" },
-      { id: makeId(), what: "Written account from staff member who took the call", source: "Staff statement", by: "Kwame", collectedAt: iso(-3.5), stored: "Incident folder, paper original in office", reference: "" },
+      { id: makeId(), what: "MoMo SMS", sub: "Original untouched", source: "Counter phone SMS", by: "Efua", collectedAt: at(-12), status: "saved", stored: "Original kept on counter phone", reference: "Transaction 88291047365" },
+      { id: makeId(), what: "Call log screenshot", sub: "Shows caller number", source: "Counter phone", by: "Efua", collectedAt: at(-11), status: "saved", stored: "Owner phone, original on counter phone", reference: "" },
+      { id: makeId(), what: "Counter CCTV clip", sub: "Covers the counter at the time of the call", source: "Shop CCTV", by: "", collectedAt: "", status: "pending", stored: "", reference: "" },
     ],
     timeline: [
-      { id: makeId(), at: iso(-5.2), text: "Caller phones the shop claiming a payment reversal. Staff member is asked to send money back.", by: "Efua" },
-      { id: makeId(), at: iso(-5), text: "GH\u20B51,850 sent to the caller number. Debit alert received.", by: "Efua" },
-      { id: makeId(), at: iso(-4.6), text: "Owner called. MoMo provider contacted and asked to freeze the receiving wallet.", by: "Ama" },
-      { id: makeId(), at: iso(-3), text: "PIN changed, staff briefed, payment confirmation rule agreed.", by: "Ama" },
+      { id: makeId(), at: at(-27), text: "Call received. Caller claimed a mistaken transfer and asked for a reversal.", by: "Efua" },
+      { id: makeId(), at: at(-24), text: "Prompt approved, money sent. Fake reversal, GH\u20B54,850 out.", by: "Efua" },
+      { id: makeId(), at: opened, text: "Incident opened. Efua leading, record started.", by: "Efua" },
     ],
     assets: ["Shop MoMo wallet", "Counter phone (Android)"],
-    contacts: ["Ama, owner, incident lead", "Kwame, shop manager", "MoMo provider fraud desk, reference number kept with paper file"],
-    notes: "Provider said the freeze request was logged. Follow up in writing tomorrow and keep the reference number here.",
+    contacts: ["Efua, shop lead, incident lead", "Ama, owner", "MoMo provider fraud desk, reference number kept with paper file"],
+    notes: "Provider not called yet. Write down the codes first, then call together and keep the reference number here.",
     lessons: "No payment leaves the shop on the word of a caller. Receiver name and number are read aloud and checked by a second person.",
-    createdAt: iso(-5),
+    threadNotes: [],
+    createdAt: opened,
   };
 }

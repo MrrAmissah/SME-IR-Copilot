@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import {
   CATEGORIES, PHASES, PLAYBOOKS, playbookFor, tasksFromPlaybook, triage,
   sortTimeline, sortEvidence, taskProgress, validateIntake,
-  buildReportMarkdown, sampleIncident,
+  buildReportMarkdown, sampleIncident, migrateIncident,
 } from "../js/core.mjs";
 
 let n = 0;
@@ -95,8 +95,8 @@ test("report markdown contains summary, sorted timeline, evidence and actions", 
   assert.ok(md.includes("## Timeline") && md.includes("## Evidence index"));
   assert.ok(md.includes("## Outstanding actions") && md.includes("## Lessons learned"));
   assert.ok(md.includes("not legal advice"));
-  const first = md.indexOf("Caller phones the shop");
-  const last = md.indexOf("PIN changed");
+  const first = md.indexOf("Call received");
+  const last = md.indexOf("Incident opened");
   assert.ok(first > -1 && last > first, "timeline is chronological in the report");
   assert.ok(!md.includes("\u2014"), "no em dashes in the report");
 });
@@ -108,4 +108,38 @@ test("sample incident is labelled and internally consistent", () => {
   assert.ok(inc.tasks.length >= 12);
   assert.ok(inc.evidence.length >= 3 && inc.timeline.length >= 3);
   assert.ok(["Medium", "High", "Critical"].includes(inc.severity));
+});
+
+test("sample incident carries the approved facts and a pending evidence item", () => {
+  const inc = sampleIncident(makeId, new Date("2026-12-20T14:56:00"));
+  assert.equal(inc.business, "Adom Provisions");
+  assert.equal(inc.moneyAtRisk, "GH\u20B54,850");
+  assert.equal(inc.facts.transactionId, "88291047365");
+  assert.equal(inc.facts.callerNumber, "024 418 2218");
+  assert.equal(inc.destination, "024 418 2218");
+  assert.equal(inc.severity, "High");
+  assert.ok(inc.tasks[0].text.startsWith("Write down the codes. Then we call together."));
+  assert.ok(inc.tasks.every((t) => !t.done), "sample starts at step 1");
+  const pending = inc.evidence.filter((e) => e.status === "pending");
+  assert.equal(pending.length, 1);
+  assert.equal(sortEvidence(inc.evidence).at(-1).what, "Counter CCTV clip", "still to save sorts last");
+  const md = buildReportMarkdown(inc);
+  assert.ok(md.includes("88291047365") && md.includes("Still to save"));
+});
+
+test("migrateIncident fills new fields without deleting old data", () => {
+  const old = {
+    id: "x1", title: "Old incident", category: "phishing", status: "Open",
+    tasks: [{ id: "t1", phase: "contain", text: "Do a thing", done: true }],
+    evidence: [{ id: "e1", what: "Screenshot", collectedAt: "2026-01-01T09:00" }],
+    timeline: [], notes: "keep me",
+  };
+  const inc = migrateIncident(old);
+  assert.equal(inc.notes, "keep me");
+  assert.equal(inc.tasks[0].done, true);
+  assert.equal(inc.tasks[0].skipped, false);
+  assert.deepEqual(inc.facts, { transactionId: "", callerNumber: "", amount: "", transferTime: "" });
+  assert.equal(inc.evidence[0].status, "saved");
+  assert.deepEqual(inc.threadNotes, []);
+  assert.deepEqual(inc.assets, []);
 });

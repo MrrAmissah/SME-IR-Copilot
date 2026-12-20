@@ -1,22 +1,22 @@
 # SME-IR-Copilot
 
-Beside you, one step at a time. SME-IR-Copilot is an incident-response copilot for small businesses without a security team. When something goes wrong, it does not hand you a dashboard. It talks you through it: plain questions, an honest severity with reasons, one current step at a time, and a clean report at the end, while it keeps the record as you go.
+Beside you, one step at a time. SME-IR-Copilot is an incident-response copilot for small businesses without a security team. When something goes wrong, it does not hand you a dashboard. It puts one current step in front of you, large, in a calm command panel: plain questions first, an honest severity with reasons, then the step, the facts you need for it, and the record building itself in the rail beside you.
 
 **Live demo:** https://mrramissah.github.io/SME-IR-Copilot/
 
 Built with Ghanaian SMEs in mind: MoMo and bank fraud, WhatsApp and email compromise, account takeovers, and the reporting steps that follow. It works just as well for a small business anywhere.
 
-![The conversation: copilot opening, severity stated plainly, confirmation receipts, quiet facts rail](docs/screenshots/conversation-desktop.png)
+![Incident command: one current step large in the near-black panel, codes card, money at risk, timeline and evidence pills in the rail](docs/screenshots/command-desktop.png)
 
-## The voice is the interface
+## Incident command, plain voice
 
-The identity is deliberately not a theme. No costume, no chat bubbles, no sparkle. The copilot speaks in editorial blocks on clean white, your confirmations come back as dark-green receipts, system events are quiet mono lines, and evidence files itself as attachments in the thread. Instrument Sans carries the copilot's voice and the working text, tight and quiet, with real italics when the copilot is speaking to you directly. IBM Plex Mono carries the times and facts. Deep green ink, orange only for the current action and the severity. The design says less: one step, one explanation, three replies, and everything else behind a quiet line until you ask for it. Orange appears only where it means something: the current action and the severity.
+The identity is deliberately not a theme. No costume, no chat bubbles, no sparkle. The current step sits large in a near-black command panel, with the four facts you need for it in a codes card and one primary action. The white rail beside it keeps the record: money at risk, a timeline with a pulsing dot on now, and evidence with saved or still-to-save pills. Archivo carries everything, in four weights only (400 body, 600 labels and buttons, 700 headings, 800 display) and four text sizes (13 meta, 14 secondary, 16 body, 18 lede); mono is only for IDs, phone numbers and times. Corners come in two radii, 16 for cards and panels and 12 for controls, with pills and dots round on purpose. Signal orange is rationed to three jobs: severity, the primary action, and the current timeline dot. Green means saved or done, nothing else. The design says less: one step, one explanation, three replies, and everything else behind a quiet line until you ask for it. The home list stays bare until there are more than three incidents, then it grows three quiet chips (All, Still open, Closed) and one search box. An incident with no transaction codes to read out shows plain facts instead (what happened, what is affected, when it was first noticed, who is leading), never generic counts.
 
-Every incident type opens in its own words. For MoMo fraud:
+The voice beside the panel is plain and reassuring. For MoMo fraud, step one reads:
 
-> I am here. Breathe small. We will take this one step at a time, and I will keep the record as we go.
+> Write down the codes. Then we call together. I am here, and we take this one step at a time. The provider will ask for these four facts first, so having them ready keeps the call short.
 
-For ransomware:
+Every incident type opens in its own words. For ransomware:
 
 > I am here. Do not touch anything in a hurry. First we stop it spreading, then we see what we have.
 
@@ -35,21 +35,21 @@ The voice never blames staff. The person who clicked, paid, or lost the phone is
 ## What it does
 
 - **Triage as questions, one at a time.** What happened, whether it is still happening, money, data, customers, operations. Then the copilot states the severity (Low, Medium, High or Critical) plainly, with the reasons, and the first thing to do.
-- **One current step, huge.** Each playbook step is presented on its own with a human explanation and quick replies: Done, I need help with this, Skip for now. Help reveals plainer guidance for that step. Skipped steps are kept on the list, never lost, and you can come back to them. A quiet Add a note action lets you tell the copilot what is happening in your own words; notes are filed in the conversation with their time.
+- **One current step, huge.** Each playbook step is presented on its own in the command panel, with a plain explanation, a facts card (transaction ID, caller number, amount and transfer time when you have them) and quick replies: Done, I cannot find it or I need help with this, Skip for now. Help reveals plainer guidance for that step. A next-step card previews what comes after, together. Skipped steps resurface at the end, never silently dropped. A quiet Add a note action lets you tell the copilot what is happening in your own words; notes are filed with their time.
 - **Playbooks for seven incident types.** Phishing or account compromise, MoMo or bank fraud, ransomware or malware, business email compromise or invoice fraud, website or social account takeover, lost or stolen device, and insider misuse. Each is ordered in four phases: Contain, Preserve evidence, Eradicate and recover, Report and notify. The whole plan sits behind one quiet line below the conversation if you want to see ahead, tick out of order, set owners and due dates, or add your own steps.
-- **Evidence as attachments and a register.** Chain-of-custody style entries: what it is, where it came from, who collected it, when, where it is stored, and a hash or reference note. With a standing warning to keep originals untouched.
-- **Timeline.** Timestamped events appear as quiet lines in the conversation and in their own register, automatically sorted.
-- **A quiet facts rail.** Severity, lead, progress and what is saved, nothing more. Who is with us, affected assets, reference numbers, status and delete sit behind one Incident details line. On a phone it becomes a compact facts strip above the conversation.
-- **Report: the conversation, distilled.** What happened, in order, proof saved, what we did and when, still open, notes from the conversation, and the rule of the house for next time. Print it, or export Markdown or JSON.
-- **Sample incident.** A fictional, clearly labelled MoMo fraud case (a fake reversal call at the shop counter) so you can see a worked conversation before you need it for real.
+- **Evidence with status pills and a register.** Each item is saved (green pill, with its time) or still to save (tap the pill when the original is safe). Behind it, chain-of-custody style entries: what it is, where it came from, who collected it, when, where it is stored, and a hash or reference note. With a standing warning to keep originals untouched.
+- **Timeline.** Timestamped events sit on a dotted line in the rail, with now marked in orange, and in their own register, automatically sorted.
+- **A quiet rail.** Money at risk with its destination and freeze status, the timeline, and evidence. Who is with us, affected assets, reference numbers, status and delete sit behind one Incident details line. On a phone the command panel stacks above the rail and actions go full width.
+- **Report: the evidence file.** A paper sheet the provider, bank or police can read: summary, four facts, what happened in order, proof saved, what we did and when, still open, notes, and the rule of the house for next time. An evidence-completeness card shows how ready the file is. Print it, or export Markdown or JSON.
+- **Sample incident.** A fictional, clearly labelled MoMo fraud case (Adom Provisions, a fake reversal call at the shop counter, GH\u20B54,850 at risk) so you can see the command screen before you need it for real.
 
-![One current step, with quick replies](docs/screenshots/current-step-desktop.png)
+![Home: open incidents as quiet rows, one clear start](docs/screenshots/home-desktop.png)
 
-![Triage: the copilot asks one question at a time](docs/screenshots/triage-desktop.png)
+![Intake: one plain question at a time, in the command panel](docs/screenshots/intake-desktop.png)
 
-![The report, distilled from the conversation](docs/screenshots/report-desktop.png)
+![The report as an evidence file, with completeness card](docs/screenshots/report-desktop.png)
 
-<p align="center"><img src="docs/screenshots/conversation-mobile.png" alt="The conversation on a phone, facts strip on top" width="320"></p>
+<p align="center"><img src="docs/screenshots/command-mobile.png" alt="The command screen on a phone: step, codes two-up, full-width actions" width="320"></p>
 
 ## Privacy
 
@@ -74,7 +74,7 @@ Opening `index.html` directly from disk also works in most browsers. Deploying i
 
 ## How triage works
 
-Severity is a transparent points model, not a black box. Points are added for an incident that is still ongoing, money lost or at risk, personal data involved, customers affected, operations disrupted, and category-specific risks such as ransomware spreading or payment fraud being time sensitive. The reasons are always shown next to the severity, in the conversation and in the report, so you can disagree with it intelligently. The logic lives in `js/core.mjs` and is covered by tests.
+Severity is a transparent points model, not a black box. Points are added for an incident that is still ongoing, money lost or at risk, personal data involved, customers affected, operations disrupted, and category-specific risks such as ransomware spreading or payment fraud being time sensitive. The reasons are always shown next to the severity, on the command screen and in the report, so you can disagree with it intelligently. The logic lives in `js/core.mjs` and is covered by tests.
 
 ## Honest limits
 
@@ -92,16 +92,16 @@ npm test
 node --test "tests/*.test.mjs"
 ```
 
-Tests cover severity scoring, playbook completeness and ordering, timeline and evidence sorting, report generation, and the sample incident. Node 18 or newer, no packages to install.
+Tests cover severity scoring, playbook completeness and ordering, timeline and evidence sorting (still-to-save items last), report generation, the sample incident facts, and the migration guard that lets incidents saved by earlier versions open unchanged. Node 18 or newer, no packages to install.
 
 ## Project structure
 
 ```
 index.html          App shell
-css/styles.css      The copilot beside you: clean white, deep green, orange, Instrument Sans, say less
+css/styles.css      Incident command: near-black panel, white rail, orange rationed, Archivo, say less
 assets/fonts/       Self-hosted typefaces (OFL, licences included)
 js/core.mjs         Pure logic: categories, playbooks, triage, report builder, sample data
-js/app.js           Voice, conversation rendering, routing, local storage, import and export
+js/app.js           Voice, command and report rendering, routing, local storage, import and export
 tests/              Node built-in test runner suites
 docs/screenshots/   Real screenshots used in this README
 ```
